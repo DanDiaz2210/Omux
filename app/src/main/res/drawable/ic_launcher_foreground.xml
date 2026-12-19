@@ -4,23 +4,27 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Subtle bordered terminal frame -->
+
+    <!-- Subtle rounded-square tiling container inside Adaptive Icon safe zone (30..78) -->
     <path
-        android:fillColor="#282C34"
-        android:strokeColor="#3E4451"
-        android:strokeWidth="2.5"
-        android:pathData="M30,28 L78,28 A6,6 0 0,1 84,34 L84,74 A6,6 0 0,1 78,80 L30,80 A6,6 0 0,1 24,74 L24,34 A6,6 0 0,1 30,28 Z" />
-    <!-- Prompt chevron ">" -->
+        android:fillColor="#21252D"
+        android:strokeColor="#313744"
+        android:strokeWidth="1.2"
+        android:pathData="M39,30 L69,30 Q78,30 78,39 L78,69 Q78,78 69,78 L39,78 Q30,78 30,69 L30,39 Q30,30 39,30 Z" />
+
+    <!-- Primary vertical pane (left, calm light tone) -->
     <path
-        android:strokeColor="#61AFEF"
-        android:strokeWidth="4.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M38,44 L50,54 L38,64" />
-    <!-- Work/cursor underscore "_" -->
+        android:fillColor="#D8DEE9"
+        android:pathData="M38,34 L49.5,34 Q53.5,34 53.5,38 L53.5,70 Q53.5,74 49.5,74 L38,74 Q34,74 34,70 L34,38 Q34,34 38,34 Z" />
+
+    <!-- Top-right pane (Personal profile accent: soft blue) -->
     <path
-        android:strokeColor="#E5C07B"
-        android:strokeWidth="4.5"
-        android:strokeLineCap="round"
-        android:pathData="M56,64 L70,64" />
+        android:fillColor="#61AFEF"
+        android:pathData="M61,34 L70,34 Q74,34 74,38 L74,48.25 Q74,52.25 70,52.25 L61,52.25 Q57,52.25 57,48.25 L57,38 Q57,34 61,34 Z" />
+
+    <!-- Bottom-right pane (Work profile accent: sage green) -->
+    <path
+        android:fillColor="#98C379"
+        android:pathData="M61,55.75 L70,55.75 Q74,55.75 74,59.75 L74,70 Q74,74 70,74 L61,74 Q57,74 57,70 L57,59.75 Q57,55.75 61,55.75 Z" />
+
 </vector>
