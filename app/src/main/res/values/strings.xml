@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OmaLauncher</string>
+    <string name="accessibility_lock_service_label">OmaLauncher · Bloqueo doble toque</string>
+    <string name="accessibility_lock_description">Permite bloquear la pantalla con doble toque en el inicio de OmaLauncher mediante GLOBAL_ACTION_LOCK_SCREEN. No lee ni recopila contenido de tu pantalla.</string>
+</resources>

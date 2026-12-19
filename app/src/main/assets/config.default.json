@@ -1,0 +1,20 @@
+{
+  "theme": "ONE_DARK_PRO",
+  "showIcons": true,
+  "iconAlpha": 0.55,
+  "iconTintMode": "ICON_PACK",
+  "iconPackPackage": null,
+  "frictionSeconds": 5,
+  "doubleTapToLockEnabled": true,
+  "wallpaperStyle": "VIGNETTE",
+  "wallpaperSource": "THEME",
+  "useSystemWallpaper": false,
+  "selectedWallpaperPath": "assets/wallpapers/one_dark_pro_vignette.png",
+  "customWallpaperPath": null,
+  "applyGalleryToSystemWallpaper": true,
+  "syncWallpaperWithTheme": false,
+  "backgroundOverlayAlpha": 0.72,
+  "pinnedPersonal": [],
+  "pinnedWork": [],
+  "frictionPackages": []
+}
