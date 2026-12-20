@@ -30,7 +30,7 @@ fun resolveKeystoreFile(rawPath: String?, base64Keystore: String?): File? {
         return file(expanded)
     }
     val encoded = base64Keystore?.replace("\\s+".toRegex(), "")?.takeIf { it.isNotEmpty() } ?: return null
-    val decodedFile = layout.buildDirectory.file("tmp/release-keystore.jks").get().asFile
+    val decodedFile = File(System.getProperty("java.io.tmpdir"), "omalauncher-release-keystore.jks")
     decodedFile.parentFile.mkdirs()
     decodedFile.writeBytes(Base64.getDecoder().decode(encoded))
     return decodedFile
