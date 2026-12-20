@@ -26,9 +26,11 @@ Launcher minimalista para Android inspirado en **Omarchy** y **One Dark Pro**, d
 
 ## Instalación desde GitHub Releases
 
-1. Descarga `app-release.apk` desde la sección **Releases** de este repositorio.
+1. Descarga `OmaLauncher.apk` (y opcionalmente `SHA256SUMS.txt`) directamente desde [GitHub Releases](https://github.com/DanDiaz2210/OmaLauncher/releases).
 2. Verifica opcionalmente el hash **SHA-256** (ver sección siguiente).
-3. Abre el archivo `.apk` en tu teléfono Android (o instálalo por ADB con `adb install -r app-release.apk`) y selecciona **OmaLauncher** como app de inicio predeterminada en *Ajustes → Aplicaciones → Elegir aplicaciones predeterminadas → App de inicio*.
+3. Abre el archivo `.apk` en tu teléfono Android (o instálalo por ADB con `adb install -r OmaLauncher.apk`) y selecciona **OmaLauncher** como app de inicio predeterminada en *Ajustes → Aplicaciones → Elegir aplicaciones predeterminadas → App de inicio*.
+
+> **Nota sobre instalación fuera de Google Play:** Al instalar el APK de forma directa, Android o la capa del fabricante pueden pedir habilitar la instalación desde orígenes desconocidos y, en algunos dispositivos (por ejemplo Samsung con **Bloqueo automático** o **Google Play Protect**), solicitar desactivar temporalmente esa protección o confirmar **Instalar de todas formas** para completar la instalación.
 
 ## Habilitar "Permitir ajustes restringidos" (Android 13+ / Samsung One UI)
 
@@ -48,12 +50,12 @@ Compara el hash del APK descargado con el publicado en las notas de cada Release
 
 ```bash
 # Linux / macOS
-sha256sum app-release.apk
+sha256sum OmaLauncher.apk
 ```
 
 ```powershell
 # Windows (PowerShell)
-Get-FileHash .\app-release.apk -Algorithm SHA256
+Get-FileHash .\OmaLauncher.apk -Algorithm SHA256
 ```
 
 ## Compilación local (Release)

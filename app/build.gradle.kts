@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -14,24 +15,34 @@ val keystoreProps = Properties().apply {
     }
 }
 
-fun resolveSigningValue(propKey: String, envKey: String): String? =
+fun resolveSigningValue(propKey: String, vararg envKeys: String): String? =
     keystoreProps.getProperty(propKey)?.trim()?.takeIf { it.isNotEmpty() }
-        ?: System.getenv(envKey)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: envKeys.firstNotNullOfOrNull { System.getenv(it)?.trim()?.takeIf { v -> v.isNotEmpty() } }
 
-fun resolveKeystoreFile(rawPath: String?): File? {
-    val path = rawPath?.takeIf { it.isNotBlank() } ?: return null
-    val expanded = if (path.startsWith("~/")) {
-        System.getProperty("user.home") + path.substring(1)
-    } else {
-        path
+fun resolveKeystoreFile(rawPath: String?, base64Keystore: String?): File? {
+    val path = rawPath?.takeIf { it.isNotBlank() }
+    if (path != null) {
+        val expanded = if (path.startsWith("~/")) {
+            System.getProperty("user.home") + path.substring(1)
+        } else {
+            path
+        }
+        return file(expanded)
     }
-    return file(expanded)
+    val encoded = base64Keystore?.replace("\\s+".toRegex(), "")?.takeIf { it.isNotEmpty() } ?: return null
+    val decodedFile = layout.buildDirectory.file("tmp/release-keystore.jks").get().asFile
+    decodedFile.parentFile.mkdirs()
+    decodedFile.writeBytes(Base64.getDecoder().decode(encoded))
+    return decodedFile
 }
 
-val releaseStoreFile = resolveKeystoreFile(resolveSigningValue("storeFile", "OMALAUNCHER_STORE_FILE"))
-val releaseStorePassword = resolveSigningValue("storePassword", "OMALAUNCHER_STORE_PASSWORD")
-val releaseKeyAlias = resolveSigningValue("keyAlias", "OMALAUNCHER_KEY_ALIAS")
-val releaseKeyPassword = resolveSigningValue("keyPassword", "OMALAUNCHER_KEY_PASSWORD")
+val releaseStoreFile = resolveKeystoreFile(
+    resolveSigningValue("storeFile", "STORE_FILE", "OMALAUNCHER_STORE_FILE"),
+    System.getenv("KEYSTORE_BASE64")
+)
+val releaseStorePassword = resolveSigningValue("storePassword", "STORE_PASSWORD", "OMALAUNCHER_STORE_PASSWORD")
+val releaseKeyAlias = resolveSigningValue("keyAlias", "KEY_ALIAS", "OMALAUNCHER_KEY_ALIAS")
+val releaseKeyPassword = resolveSigningValue("keyPassword", "KEY_PASSWORD", "OMALAUNCHER_KEY_PASSWORD")
 val hasReleaseSigning = releaseStoreFile != null &&
     releaseStoreFile.exists() &&
     !releaseStorePassword.isNullOrEmpty() &&
@@ -46,8 +57,8 @@ android {
         applicationId = "com.omarchylauncher"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
 
         vectorDrawables {
             useSupportLibrary = true
