@@ -87,13 +87,13 @@ fun AppRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 38.dp)
+                .heightIn(min = 31.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = { menuExpanded = true }
                 )
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .padding(horizontal = 4.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -112,10 +112,10 @@ fun AppRow(
                         contentDescription = null,
                         colorFilter = activeColorFilter,
                         modifier = Modifier
-                            .size(22.dp)
+                            .size(20.dp)
                             .alpha(effectiveAlpha)
                     )
-                    Spacer(modifier = Modifier.width(14.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                 } else {
                     Box(
                         modifier = Modifier

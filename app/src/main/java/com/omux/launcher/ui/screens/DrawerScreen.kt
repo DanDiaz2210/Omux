@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -33,10 +35,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,8 +47,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -83,10 +84,11 @@ fun DrawerScreen(
 ) {
     val palette = LocalOmarchyPalette.current
     val density = LocalDensity.current
-    val swipeDownThresholdPx = remember(density) { with(density) { 60.dp.toPx() } }
+    val swipeDownThresholdPx = remember(density) { with(density) { 44.dp.toPx() } }
     val currentOnClose by rememberUpdatedState(onClose)
     val listState = rememberLazyListState()
     var query by remember { mutableStateOf("") }
+    var searchFocused by remember { mutableStateOf(false) }
 
     BackHandler(onBack = onClose)
 
@@ -102,11 +104,9 @@ fun DrawerScreen(
         }
     }
 
-    // Closes drawer when user drags downward starting while list is already at the very top
+    // Closes drawer when user drags downward while the list is at the top (even from mid-screen)
     val closeDrawerNestedScroll = remember(listState, swipeDownThresholdPx) {
         object : NestedScrollConnection {
-            private var startedAtTop: Boolean? = null
-            private var listScrolledThisGesture = false
             private var accumulatedDownPx = 0f
             private var triggered = false
 
@@ -114,20 +114,13 @@ fun DrawerScreen(
                 listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
 
             private fun reset() {
-                startedAtTop = null
-                listScrolledThisGesture = false
                 accumulatedDownPx = 0f
                 triggered = false
             }
 
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source == NestedScrollSource.UserInput) {
-                    if (startedAtTop == null) {
-                        startedAtTop = isListAtTop()
-                    }
-                    if (available.y < 0f) {
-                        accumulatedDownPx = 0f
-                    }
+                if (source == NestedScrollSource.UserInput && available.y < 0f) {
+                    accumulatedDownPx = 0f
                 }
                 return Offset.Zero
             }
@@ -139,15 +132,12 @@ fun DrawerScreen(
             ): Offset {
                 if (source != NestedScrollSource.UserInput) return Offset.Zero
 
-                if (consumed.y != 0f) {
-                    listScrolledThisGesture = true
+                if (consumed.y < 0f) {
                     accumulatedDownPx = 0f
                     return Offset.Zero
                 }
 
                 if (!triggered &&
-                    startedAtTop == true &&
-                    !listScrolledThisGesture &&
                     isListAtTop() &&
                     available.y > 0f &&
                     available.y > abs(available.x)
@@ -229,7 +219,7 @@ fun DrawerScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .imePadding()
-                .padding(horizontal = 20.dp, vertical = 14.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 6.dp)
         ) {
             // Header supports downward swipe anytime to close the drawer
             Column(
@@ -311,7 +301,7 @@ fun DrawerScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Box(
                 modifier = Modifier
@@ -368,8 +358,8 @@ fun DrawerScreen(
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(1.5.dp),
-                        contentPadding = PaddingValues(bottom = 8.dp)
+                        verticalArrangement = Arrangement.spacedBy(0.dp),
+                        contentPadding = PaddingValues(bottom = 4.dp)
                     ) {
                         items(
                             items = filteredApps,
@@ -394,56 +384,71 @@ fun DrawerScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
-                placeholder = {
-                    Text(
-                        text = "Filtrar ${activeProfile.displayName.lowercase()}...",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = palette.textMuted
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(palette.surface)
+                    .border(
+                        width = 1.dp,
+                        color = if (searchFocused) activeAccent else palette.border,
+                        shape = RoundedCornerShape(10.dp)
                     )
-                },
-                leadingIcon = {
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Search,
+                    contentDescription = null,
+                    tint = palette.textMuted,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    if (query.isEmpty()) {
+                        Text(
+                            text = "Filtrar ${activeProfile.displayName.lowercase()}...",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = palette.textMuted
+                        )
+                    }
+                    BasicTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = palette.textPrimary),
+                        cursorBrush = SolidColor(activeAccent),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(
+                            onSearch = {
+                                filteredApps.firstOrNull()?.let(onLaunchApp)
+                            }
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onFocusChanged { searchFocused = it.isFocused }
+                    )
+                }
+                if (query.isNotEmpty()) {
+                    Spacer(modifier = Modifier.width(8.dp))
                     Icon(
-                        imageVector = Icons.Outlined.Search,
-                        contentDescription = null,
-                        tint = palette.textMuted
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = "Limpiar búsqueda",
+                        tint = palette.textMuted,
+                        modifier = Modifier
+                            .size(18.dp)
+                            .clickable { query = "" }
                     )
-                },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(
-                                imageVector = Icons.Outlined.Close,
-                                contentDescription = "Limpiar búsqueda",
-                                tint = palette.textMuted
-                            )
-                        }
-                    }
-                },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = palette.textPrimary),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = palette.surface,
-                    unfocusedContainerColor = palette.surface,
-                    focusedBorderColor = activeAccent,
-                    unfocusedBorderColor = palette.border,
-                    cursorColor = activeAccent
-                ),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        filteredApps.firstOrNull()?.let(onLaunchApp)
-                    }
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
+                }
+            }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             ProfileSwitcher(
                 activeProfile = activeProfile,

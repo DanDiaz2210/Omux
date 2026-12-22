@@ -238,14 +238,14 @@ fun HomeScreen(
                 }
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 6.dp)
         ) {
             StatusHeader(
                 activeProfile = displayedProfile,
                 onOpenThemeSheet = onOpenThemeSheet
             )
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             HorizontalPager(
                 state = pagerState,
@@ -285,7 +285,7 @@ fun HomeScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     Box(
                         modifier = Modifier
@@ -302,8 +302,8 @@ fun HomeScreen(
                         } else {
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
-                                verticalArrangement = Arrangement.spacedBy(1.5.dp),
-                                contentPadding = PaddingValues(bottom = 6.dp)
+                                verticalArrangement = Arrangement.spacedBy(0.dp),
+                                contentPadding = PaddingValues(bottom = 4.dp)
                             ) {
                                 items(
                                     items = pageFavorites,
@@ -329,7 +329,7 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             // Bottom Search / Drawer trigger bar (one-handed thumb zone, 30% slimmer height)
             Row(
@@ -366,7 +366,7 @@ fun HomeScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             ProfileSwitcher(
                 activeProfile = displayedProfile,

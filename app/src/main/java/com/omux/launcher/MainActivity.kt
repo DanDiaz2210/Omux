@@ -91,16 +91,21 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun applySystemBarColors(bgArgb: Int, transparentWindow: Boolean) {
-        val barColor = if (transparentWindow) android.graphics.Color.TRANSPARENT else bgArgb
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(barColor),
-            navigationBarStyle = SystemBarStyle.dark(barColor)
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
-        window.decorView.setBackgroundColor(barColor)
+        window.decorView.setBackgroundColor(
+            if (transparentWindow) android.graphics.Color.TRANSPARENT else bgArgb
+        )
         @Suppress("DEPRECATION")
-        window.statusBarColor = barColor
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
         @Suppress("DEPRECATION")
-        window.navigationBarColor = barColor
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.isAppearanceLightStatusBars = false
         controller.isAppearanceLightNavigationBars = false
