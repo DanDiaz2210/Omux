@@ -104,7 +104,7 @@ fun DrawerScreen(
         }
     }
 
-    // Closes drawer when user drags downward while the list is at the top (even from mid-screen)
+    // Intercept downward drag in onPreScroll BEFORE LazyColumn's OverscrollEffect consumes it
     val closeDrawerNestedScroll = remember(listState, swipeDownThresholdPx) {
         object : NestedScrollConnection {
             private var accumulatedDownPx = 0f
@@ -119,20 +119,9 @@ fun DrawerScreen(
             }
 
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source == NestedScrollSource.UserInput && available.y < 0f) {
-                    accumulatedDownPx = 0f
-                }
-                return Offset.Zero
-            }
-
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource
-            ): Offset {
                 if (source != NestedScrollSource.UserInput) return Offset.Zero
 
-                if (consumed.y < 0f) {
+                if (available.y < 0f) {
                     accumulatedDownPx = 0f
                     return Offset.Zero
                 }
@@ -148,7 +137,9 @@ fun DrawerScreen(
                         accumulatedDownPx = 0f
                         currentOnClose()
                     }
+                    return Offset(0f, available.y)
                 }
+
                 return Offset.Zero
             }
 
@@ -169,6 +160,7 @@ fun DrawerScreen(
         ProfileType.WORK -> palette.workAccent
     }
     val iconTintMode = config.resolveIconTintMode()
+    val surfaceAlpha = config.uiSurfaceAlpha
     val drawerVeilAlpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         maxOf(config.backgroundOverlayAlpha, 0.72f).coerceAtMost(0.88f)
     } else {
@@ -274,8 +266,8 @@ fun DrawerScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(palette.surface)
-                            .border(1.dp, palette.border, RoundedCornerShape(8.dp))
+                            .background(palette.surface.copy(alpha = surfaceAlpha))
+                            .border(1.dp, palette.border.copy(alpha = surfaceAlpha), RoundedCornerShape(8.dp))
                             .clickable(onClick = onClose)
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
@@ -391,10 +383,10 @@ fun DrawerScreen(
                     .fillMaxWidth()
                     .heightIn(min = 36.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(palette.surface)
+                    .background(palette.surface.copy(alpha = surfaceAlpha))
                     .border(
                         width = 1.dp,
-                        color = if (searchFocused) activeAccent else palette.border,
+                        color = if (searchFocused) activeAccent else palette.border.copy(alpha = surfaceAlpha),
                         shape = RoundedCornerShape(10.dp)
                     )
                     .padding(horizontal = 14.dp, vertical = 7.dp),
@@ -452,7 +444,8 @@ fun DrawerScreen(
 
             ProfileSwitcher(
                 activeProfile = activeProfile,
-                onSelectProfile = onSelectProfile
+                onSelectProfile = onSelectProfile,
+                surfaceAlpha = surfaceAlpha
             )
         }
     }

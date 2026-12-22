@@ -292,6 +292,15 @@ private fun OmuxRoot(
                         persist = true
                     )
                 },
+                onChangeUiSurfaceAlpha = { alpha ->
+                    viewModel.setUiSurfaceAlpha(alpha, persist = false)
+                },
+                onCommitUiSurfaceAlpha = {
+                    viewModel.setUiSurfaceAlpha(
+                        uiState.config.uiSurfaceAlpha,
+                        persist = true
+                    )
+                },
                 onToggleSyncWallpaper = viewModel::setSyncWallpaperWithTheme,
                 onToggleDoubleTapLock = viewModel::setDoubleTapToLock,
                 lockPermissionRefreshTick = lockPermissionRefreshTick,

@@ -242,7 +242,8 @@ fun HomeScreen(
         ) {
             StatusHeader(
                 activeProfile = displayedProfile,
-                onOpenThemeSheet = onOpenThemeSheet
+                onOpenThemeSheet = onOpenThemeSheet,
+                surfaceAlpha = uiState.config.uiSurfaceAlpha
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -332,13 +333,14 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(6.dp))
 
             // Bottom Search / Drawer trigger bar (one-handed thumb zone, 30% slimmer height)
+            val surfaceAlpha = uiState.config.uiSurfaceAlpha
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 36.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(palette.surface)
-                    .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+                    .background(palette.surface.copy(alpha = surfaceAlpha))
+                    .border(1.dp, palette.border.copy(alpha = surfaceAlpha), RoundedCornerShape(10.dp))
                     .clickable(onClick = onOpenDrawer)
                     .padding(horizontal = 14.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -375,7 +377,8 @@ fun HomeScreen(
                     coroutineScope.launch {
                         pagerState.animateScrollToPage(profile.ordinal)
                     }
-                }
+                },
+                surfaceAlpha = surfaceAlpha
             )
         }
     }

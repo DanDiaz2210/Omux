@@ -31,7 +31,8 @@ import com.omux.launcher.ui.theme.LocalOmarchyPalette
 fun ProfileSwitcher(
     activeProfile: ProfileType,
     onSelectProfile: (ProfileType) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    surfaceAlpha: Float = 1f
 ) {
     val palette = LocalOmarchyPalette.current
 
@@ -39,8 +40,8 @@ fun ProfileSwitcher(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(palette.surface)
-            .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+            .background(palette.surface.copy(alpha = surfaceAlpha))
+            .border(1.dp, palette.border.copy(alpha = surfaceAlpha), RoundedCornerShape(10.dp))
             .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -52,12 +53,20 @@ fun ProfileSwitcher(
             }
 
             val containerColor by animateColorAsState(
-                targetValue = if (selected) palette.surfaceVariant else palette.surface,
+                targetValue = if (selected) {
+                    palette.surfaceVariant.copy(alpha = surfaceAlpha)
+                } else {
+                    palette.surface.copy(alpha = surfaceAlpha)
+                },
                 animationSpec = tween(durationMillis = 160),
                 label = "profileContainer"
             )
             val borderColor by animateColorAsState(
-                targetValue = if (selected) accent.copy(alpha = 0.65f) else palette.surface,
+                targetValue = if (selected) {
+                    accent.copy(alpha = 0.65f * surfaceAlpha)
+                } else {
+                    palette.surface.copy(alpha = 0f)
+                },
                 animationSpec = tween(durationMillis = 160),
                 label = "profileBorder"
             )

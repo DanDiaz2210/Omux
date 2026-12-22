@@ -79,6 +79,8 @@ fun ThemePickerSheet(
     onOpenSystemWallpaperSettings: () -> Unit,
     onChangeOverlayAlpha: (Float) -> Unit,
     onCommitOverlayAlpha: () -> Unit,
+    onChangeUiSurfaceAlpha: (Float) -> Unit,
+    onCommitUiSurfaceAlpha: () -> Unit,
     onToggleSyncWallpaper: (Boolean) -> Unit,
     onToggleDoubleTapLock: (Boolean) -> Unit,
     lockPermissionRefreshTick: Int,
@@ -288,6 +290,46 @@ fun ThemePickerSheet(
                     value = config.backgroundOverlayAlpha,
                     onValueChange = onChangeOverlayAlpha,
                     onValueChangeFinished = onCommitOverlayAlpha,
+                    valueRange = 0f..1f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = palette.personalAccent,
+                        activeTrackColor = palette.personalAccent,
+                        inactiveTrackColor = palette.surfaceVariant
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Surface opacity slider for date/theme pills, search bar, and profile tabs
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(palette.background)
+                    .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Opacidad de botones y barras",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = palette.textPrimary
+                    )
+                    Text(
+                        text = "${(config.uiSurfaceAlpha * 100f).roundToInt()}%",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.personalAccent
+                    )
+                }
+                Slider(
+                    value = config.uiSurfaceAlpha,
+                    onValueChange = onChangeUiSurfaceAlpha,
+                    onValueChangeFinished = onCommitUiSurfaceAlpha,
                     valueRange = 0f..1f,
                     colors = SliderDefaults.colors(
                         thumbColor = palette.personalAccent,

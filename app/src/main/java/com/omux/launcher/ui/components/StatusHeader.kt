@@ -46,7 +46,8 @@ import java.util.Locale
 fun StatusHeader(
     activeProfile: ProfileType,
     onOpenThemeSheet: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    surfaceAlpha: Float = 1f
 ) {
     val palette = LocalOmarchyPalette.current
     val context = LocalContext.current
@@ -93,8 +94,8 @@ fun StatusHeader(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(palette.surface)
-                    .border(1.dp, palette.border, RoundedCornerShape(8.dp))
+                    .background(palette.surface.copy(alpha = surfaceAlpha))
+                    .border(1.dp, palette.border.copy(alpha = surfaceAlpha), RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Box(
@@ -120,8 +121,8 @@ fun StatusHeader(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(palette.surface)
-                    .border(1.dp, palette.border, RoundedCornerShape(8.dp))
+                    .background(palette.surface.copy(alpha = surfaceAlpha))
+                    .border(1.dp, palette.border.copy(alpha = surfaceAlpha), RoundedCornerShape(8.dp))
                     .clickable(onClick = onOpenThemeSheet)
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
