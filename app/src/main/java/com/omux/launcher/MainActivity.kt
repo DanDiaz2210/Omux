@@ -176,6 +176,29 @@ private fun OmuxRoot(
         }
     }
 
+    var lockPermissionRefreshTick by remember { mutableIntStateOf(0) }
+
+    val deviceAdminLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        lockPermissionRefreshTick += 1
+        if (ScreenLock.isEnabled(context)) {
+            Toast.makeText(
+                context,
+                "Bloqueo con doble toque activado.",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    fun requestDeviceAdminPermission() {
+        runCatching {
+            deviceAdminLauncher.launch(ScreenLock.createAddAdminIntent(context))
+        }.onFailure {
+            ScreenLock.openSecuritySettings(context)
+        }
+    }
+
     fun requestLaunch(app: LauncherAppItem) {
         if (uiState.config.hasFriction(app.packageName)) {
             pendingFrictionApp = app
@@ -266,9 +289,8 @@ private fun OmuxRoot(
                 },
                 onToggleSyncWallpaper = viewModel::setSyncWallpaperWithTheme,
                 onToggleDoubleTapLock = viewModel::setDoubleTapToLock,
-                onOpenAccessibilitySettings = {
-                    ScreenLock.requestAdmin(context)
-                },
+                lockPermissionRefreshTick = lockPermissionRefreshTick,
+                onOpenAccessibilitySettings = ::requestDeviceAdminPermission,
                 onToggleShowIcons = viewModel::setShowIcons,
                 onSelectIconTintMode = viewModel::setIconTintMode,
                 onSelectIconPack = viewModel::selectIconPack,
@@ -300,7 +322,7 @@ private fun OmuxRoot(
                 onDismiss = { showAccessibilityDialog = false },
                 onOpenSettings = {
                     showAccessibilityDialog = false
-                    ScreenLock.requestAdmin(context)
+                    requestDeviceAdminPermission()
                 }
             )
         }

@@ -5,6 +5,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import com.omux.launcher.R
 
 /**
@@ -30,14 +31,23 @@ object ScreenLock {
         return runCatching { dpm(context).lockNow() }.isSuccess
     }
 
-    fun requestAdmin(context: Context) {
+    /**
+     * ACTION_ADD_DEVICE_ADMIN must be started with startActivityForResult (without
+     * FLAG_ACTIVITY_NEW_TASK); otherwise Android's DeviceAdminAdd closes immediately
+     * because getCallingActivity() is null.
+     */
+    fun createAddAdminIntent(context: Context): Intent =
+        Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+            putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, component(context))
+            putExtra(
+                DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                context.getString(R.string.device_admin_description)
+            )
+        }
+
+    fun openSecuritySettings(context: Context) {
         runCatching {
-            val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
-                putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, component(context))
-                putExtra(
-                    DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    context.getString(R.string.device_admin_description)
-                )
+            val intent = Intent(Settings.ACTION_SECURITY_SETTINGS).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)

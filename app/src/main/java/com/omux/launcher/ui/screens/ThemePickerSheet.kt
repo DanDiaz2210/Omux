@@ -81,6 +81,7 @@ fun ThemePickerSheet(
     onCommitOverlayAlpha: () -> Unit,
     onToggleSyncWallpaper: (Boolean) -> Unit,
     onToggleDoubleTapLock: (Boolean) -> Unit,
+    lockPermissionRefreshTick: Int,
     onOpenAccessibilitySettings: () -> Unit,
     onToggleShowIcons: (Boolean) -> Unit,
     onSelectIconTintMode: (IconTintMode) -> Unit,
@@ -96,7 +97,9 @@ fun ThemePickerSheet(
     val selectedWallpaperStyle = config.resolveWallpaperStyle()
     val selectedWallpaperSource = config.resolveWallpaperSource()
     val selectedIconMode = config.resolveIconTintMode()
-    val accessibilityActive = ScreenLock.isEnabled(context)
+    val accessibilityActive = remember(lockPermissionRefreshTick) {
+        ScreenLock.isEnabled(context)
+    }
 
     var thumbnails by remember(selectedTheme) {
         mutableStateOf<Map<WallpaperStyle, ImageBitmap?>>(emptyMap())
