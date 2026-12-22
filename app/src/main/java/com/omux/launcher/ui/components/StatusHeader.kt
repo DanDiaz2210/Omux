@@ -163,14 +163,45 @@ fun StatusHeader(
 }
 
 private fun openClockApp(context: Context) {
-    val attempts = listOf(
-        Intent(AlarmClock.ACTION_SHOW_ALARMS),
-        Intent(AlarmClock.ACTION_SHOW_TIMERS)
+    val pm = context.packageManager
+    val knownClockPackages = listOf(
+        "com.sec.android.app.clockpackage",
+        "com.google.android.deskclock",
+        "com.android.deskclock",
+        "com.oneplus.deskclock",
+        "com.miui.clock",
+        "com.coloros.alarmclock",
+        "com.oplus.alarmclock",
+        "com.asus.deskclock"
     )
-    for (intent in attempts) {
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (runCatching { context.startActivity(intent) }.isSuccess) return
+    for (pkg in knownClockPackages) {
+        val launchIntent = pm.getLaunchIntentForPackage(pkg)
+        if (launchIntent != null) {
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (runCatching { context.startActivity(launchIntent) }.isSuccess) return
+        }
     }
+
+    val launcherQuery = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+    val dynamicClockPkg = runCatching {
+        pm.queryIntentActivities(launcherQuery, 0)
+            .mapNotNull { it.activityInfo?.packageName }
+            .firstOrNull { pkg ->
+                (pkg.contains("clock", ignoreCase = true) || pkg.contains("alarm", ignoreCase = true)) &&
+                    !pkg.contains("omux", ignoreCase = true)
+            }
+    }.getOrNull()
+
+    if (dynamicClockPkg != null) {
+        val launchIntent = pm.getLaunchIntentForPackage(dynamicClockPkg)
+        if (launchIntent != null) {
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (runCatching { context.startActivity(launchIntent) }.isSuccess) return
+        }
+    }
+
+    val fallback = Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { context.startActivity(fallback) }
 }
 
 private fun openCalendarApp(context: Context) {
