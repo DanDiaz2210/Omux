@@ -1,4 +1,4 @@
-package com.omarchylauncher.ui.screens
+package com.omux.launcher.ui.screens
 
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -59,12 +59,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import com.omarchylauncher.model.LauncherAppItem
-import com.omarchylauncher.model.LauncherConfig
-import com.omarchylauncher.model.ProfileType
-import com.omarchylauncher.ui.components.AppRow
-import com.omarchylauncher.ui.components.ProfileSwitcher
-import com.omarchylauncher.ui.theme.LocalOmarchyPalette
+import com.omux.launcher.model.LauncherAppItem
+import com.omux.launcher.model.LauncherConfig
+import com.omux.launcher.model.ProfileType
+import com.omux.launcher.ui.components.AppRow
+import com.omux.launcher.ui.components.ProfileSwitcher
+import com.omux.launcher.ui.theme.LocalOmarchyPalette
 import kotlin.math.abs
 
 @Composable

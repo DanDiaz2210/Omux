@@ -1,4 +1,4 @@
-package com.omarchylauncher.ui.components
+package com.omux.launcher.ui.components
 
 import android.content.Context
 import android.os.BatteryManager
@@ -35,8 +35,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.omarchylauncher.model.ProfileType
-import com.omarchylauncher.ui.theme.LocalOmarchyPalette
+import com.omux.launcher.model.ProfileType
+import com.omux.launcher.ui.theme.LocalOmarchyPalette
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date

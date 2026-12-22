@@ -1,4 +1,4 @@
-package com.omarchylauncher.data
+package com.omux.launcher.data
 
 import android.app.WallpaperManager
 import android.content.Context
@@ -11,9 +11,9 @@ import android.os.Build
 import android.provider.Settings
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import com.omarchylauncher.model.LauncherConfig
-import com.omarchylauncher.model.WallpaperStyle
-import com.omarchylauncher.ui.theme.LauncherThemeId
+import com.omux.launcher.model.LauncherConfig
+import com.omux.launcher.model.WallpaperStyle
+import com.omux.launcher.ui.theme.LauncherThemeId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -30,7 +30,7 @@ enum class WallpaperTarget(
 ) {
     HOME(
         label = "Pantalla principal",
-        subtitle = "Actualiza OmaLauncher e inicio del sistema",
+        subtitle = "Actualiza Omux e inicio del sistema",
         wallpaperFlags = WallpaperManager.FLAG_SYSTEM
     ),
     LOCK(

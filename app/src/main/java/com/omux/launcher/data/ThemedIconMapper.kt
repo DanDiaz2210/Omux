@@ -1,4 +1,4 @@
-package com.omarchylauncher.data
+package com.omux.launcher.data
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -11,10 +11,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
-import com.omarchylauncher.model.IconTintMode
-import com.omarchylauncher.model.LauncherAppItem
-import com.omarchylauncher.model.ProfileType
-import com.omarchylauncher.ui.theme.OmarchyPalette
+import com.omux.launcher.model.IconTintMode
+import com.omux.launcher.model.LauncherAppItem
+import com.omux.launcher.model.ProfileType
+import com.omux.launcher.ui.theme.OmarchyPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
- * Maps app icons for OmaLauncher across all supported modes:
+ * Maps app icons for Omux across all supported modes:
  * - ICON_PACK (uses installed icon pack via appfilter.xml, with minimalist glyph/monogram fallback)
  * - GLYPH_ONLY (disc-free single-tone glyph tinted to profile accent)
  * - OUTLINE_ACCENT (disc-free contour outline tinted to profile accent)

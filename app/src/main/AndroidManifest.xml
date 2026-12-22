@@ -34,7 +34,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.OmaLauncher">
+        android:theme="@style/Theme.Omux">
 
         <activity
             android:name=".MainActivity"
@@ -56,18 +56,18 @@
             </intent-filter>
         </activity>
 
-        <service
-            android:name=".service.LockScreenAccessibilityService"
-            android:exported="false"
-            android:label="@string/accessibility_lock_service_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+        <receiver
+            android:name=".service.ScreenLockAdminReceiver"
+            android:exported="true"
+            android:label="@string/device_admin_label"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
             <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
             <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_lock_config" />
-        </service>
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+        </receiver>
 
     </application>
 

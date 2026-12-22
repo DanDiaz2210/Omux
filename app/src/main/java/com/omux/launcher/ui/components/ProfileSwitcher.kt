@@ -1,4 +1,4 @@
-package com.omarchylauncher.ui.components
+package com.omux.launcher.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -24,8 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.omarchylauncher.model.ProfileType
-import com.omarchylauncher.ui.theme.LocalOmarchyPalette
+import com.omux.launcher.model.ProfileType
+import com.omux.launcher.ui.theme.LocalOmarchyPalette
 
 @Composable
 fun ProfileSwitcher(

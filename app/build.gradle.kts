@@ -30,19 +30,19 @@ fun resolveKeystoreFile(rawPath: String?, base64Keystore: String?): File? {
         return file(expanded)
     }
     val encoded = base64Keystore?.replace("\\s+".toRegex(), "")?.takeIf { it.isNotEmpty() } ?: return null
-    val decodedFile = File(System.getProperty("java.io.tmpdir"), "omalauncher-release-keystore.jks")
+    val decodedFile = File(System.getProperty("java.io.tmpdir"), "omux-release-keystore.jks")
     decodedFile.parentFile.mkdirs()
     decodedFile.writeBytes(Base64.getDecoder().decode(encoded))
     return decodedFile
 }
 
 val releaseStoreFile = resolveKeystoreFile(
-    resolveSigningValue("storeFile", "STORE_FILE", "OMALAUNCHER_STORE_FILE"),
+    resolveSigningValue("storeFile", "STORE_FILE", "OMUX_STORE_FILE"),
     System.getenv("KEYSTORE_BASE64")
 )
-val releaseStorePassword = resolveSigningValue("storePassword", "STORE_PASSWORD", "OMALAUNCHER_STORE_PASSWORD")
-val releaseKeyAlias = resolveSigningValue("keyAlias", "KEY_ALIAS", "OMALAUNCHER_KEY_ALIAS")
-val releaseKeyPassword = resolveSigningValue("keyPassword", "KEY_PASSWORD", "OMALAUNCHER_KEY_PASSWORD")
+val releaseStorePassword = resolveSigningValue("storePassword", "STORE_PASSWORD", "OMUX_STORE_PASSWORD")
+val releaseKeyAlias = resolveSigningValue("keyAlias", "KEY_ALIAS", "OMUX_KEY_ALIAS")
+val releaseKeyPassword = resolveSigningValue("keyPassword", "KEY_PASSWORD", "OMUX_KEY_PASSWORD")
 val hasReleaseSigning = releaseStoreFile != null &&
     releaseStoreFile.exists() &&
     !releaseStorePassword.isNullOrEmpty() &&
@@ -50,11 +50,11 @@ val hasReleaseSigning = releaseStoreFile != null &&
     !releaseKeyPassword.isNullOrEmpty()
 
 android {
-    namespace = "com.omarchylauncher"
+    namespace = "com.omux.launcher"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.omarchylauncher"
+        applicationId = "com.omux.launcher"
         minSdk = 26
         targetSdk = 35
         versionCode = 3

@@ -1,4 +1,4 @@
-package com.omarchylauncher
+package com.omux.launcher
 
 import android.content.Intent
 import android.net.Uri
@@ -46,17 +46,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
-import com.omarchylauncher.data.WallpaperHelper
-import com.omarchylauncher.data.WallpaperTarget
-import com.omarchylauncher.model.LauncherAppItem
-import com.omarchylauncher.service.LockScreenAccessibilityService
-import com.omarchylauncher.ui.components.FrictionDialog
-import com.omarchylauncher.ui.screens.DrawerScreen
-import com.omarchylauncher.ui.screens.HomeScreen
-import com.omarchylauncher.ui.screens.ThemePickerSheet
-import com.omarchylauncher.ui.theme.LocalOmarchyPalette
-import com.omarchylauncher.ui.theme.OmarchyLauncherTheme
-import com.omarchylauncher.ui.theme.OmarchyPalettes
+import com.omux.launcher.data.WallpaperHelper
+import com.omux.launcher.data.WallpaperTarget
+import com.omux.launcher.model.LauncherAppItem
+import com.omux.launcher.service.ScreenLock
+import com.omux.launcher.ui.components.FrictionDialog
+import com.omux.launcher.ui.screens.DrawerScreen
+import com.omux.launcher.ui.screens.HomeScreen
+import com.omux.launcher.ui.screens.ThemePickerSheet
+import com.omux.launcher.ui.theme.LocalOmarchyPalette
+import com.omux.launcher.ui.theme.OmarchyLauncherTheme
+import com.omux.launcher.ui.theme.OmarchyPalettes
 
 class MainActivity : ComponentActivity() {
 
@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
         applySystemBarColors(initialBg, transparentWindow = initialConfig.useSystemWallpaper)
 
         setContent {
-            OmaLauncherRoot(
+            OmuxRoot(
                 viewModel = viewModel,
                 homeResetSignal = homeResetSignal,
                 onThemeSurfaceChanged = ::applySystemBarColors
@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun OmaLauncherRoot(
+private fun OmuxRoot(
     viewModel: LauncherViewModel,
     homeResetSignal: Int,
     onThemeSurfaceChanged: (Int, Boolean) -> Unit
@@ -134,7 +134,7 @@ private fun OmaLauncherRoot(
         }
     }
 
-    // Collapse overlays when the user triggers Home gesture while already on OmaLauncher
+    // Collapse overlays when the user triggers Home gesture while already on Omux
     LaunchedEffect(homeResetSignal) {
         if (homeResetSignal > 0) {
             drawerOpen = false
@@ -187,7 +187,7 @@ private fun OmaLauncherRoot(
 
     fun handleDoubleTapLock() {
         if (!uiState.config.doubleTapToLockEnabled) return
-        val locked = LockScreenAccessibilityService.lockScreen()
+        val locked = ScreenLock.lockScreen(context)
         if (!locked) {
             showAccessibilityDialog = true
         }
@@ -267,13 +267,13 @@ private fun OmaLauncherRoot(
                 onToggleSyncWallpaper = viewModel::setSyncWallpaperWithTheme,
                 onToggleDoubleTapLock = viewModel::setDoubleTapToLock,
                 onOpenAccessibilitySettings = {
-                    LockScreenAccessibilityService.openAccessibilitySettings(context)
+                    ScreenLock.requestAdmin(context)
                 },
                 onToggleShowIcons = viewModel::setShowIcons,
                 onSelectIconTintMode = viewModel::setIconTintMode,
                 onSelectIconPack = viewModel::selectIconPack,
                 onExportConfig = {
-                    exportLauncher.launch("omalauncher-config.json")
+                    exportLauncher.launch("omux-config.json")
                 },
                 onImportConfig = {
                     importLauncher.launch(arrayOf("application/json", "text/plain"))
@@ -300,7 +300,7 @@ private fun OmaLauncherRoot(
                 onDismiss = { showAccessibilityDialog = false },
                 onOpenSettings = {
                     showAccessibilityDialog = false
-                    LockScreenAccessibilityService.openAccessibilitySettings(context)
+                    ScreenLock.requestAdmin(context)
                 }
             )
         }
@@ -413,13 +413,13 @@ private fun AccessibilityLockPromptDialog(
             )
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                text = "Activa el servicio de bloqueo",
+                text = "Autoriza el bloqueo de pantalla",
                 style = MaterialTheme.typography.titleMedium,
                 color = palette.textPrimary
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Habilita «OmaLauncher · Bloqueo doble toque» en Accesibilidad para bloquear la pantalla al instante sin leer contenido de tu pantalla.",
+                text = "Activa Omux como administrador de dispositivo (solo permiso de bloquear pantalla) para bloquear al instante con doble toque. No usa accesibilidad ni lee tu pantalla.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = palette.textMuted
             )
@@ -451,7 +451,7 @@ private fun AccessibilityLockPromptDialog(
                     )
                 ) {
                     Text(
-                        text = "Accesibilidad",
+                        text = "Activar",
                         style = MaterialTheme.typography.labelMedium
                     )
                 }

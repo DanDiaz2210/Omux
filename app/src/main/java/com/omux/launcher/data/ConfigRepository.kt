@@ -1,8 +1,8 @@
-package com.omarchylauncher.data
+package com.omux.launcher.data
 
 import android.content.Context
 import android.net.Uri
-import com.omarchylauncher.model.LauncherConfig
+import com.omux.launcher.model.LauncherConfig
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

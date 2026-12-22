@@ -1,25 +1,25 @@
-package com.omarchylauncher
+package com.omux.launcher
 
 import android.app.Application
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.omarchylauncher.data.ConfigRepository
-import com.omarchylauncher.data.IconPackInfo
-import com.omarchylauncher.data.IconPackManager
-import com.omarchylauncher.data.LauncherAppsRepository
-import com.omarchylauncher.data.ThemedIconMapper
-import com.omarchylauncher.data.WallpaperHelper
-import com.omarchylauncher.data.WallpaperTarget
-import com.omarchylauncher.model.IconTintMode
-import com.omarchylauncher.model.LauncherAppItem
-import com.omarchylauncher.model.LauncherConfig
-import com.omarchylauncher.model.ProfileType
-import com.omarchylauncher.model.WallpaperSource
-import com.omarchylauncher.model.WallpaperStyle
-import com.omarchylauncher.ui.theme.LauncherThemeId
-import com.omarchylauncher.ui.theme.OmarchyPalettes
+import com.omux.launcher.data.ConfigRepository
+import com.omux.launcher.data.IconPackInfo
+import com.omux.launcher.data.IconPackManager
+import com.omux.launcher.data.LauncherAppsRepository
+import com.omux.launcher.data.ThemedIconMapper
+import com.omux.launcher.data.WallpaperHelper
+import com.omux.launcher.data.WallpaperTarget
+import com.omux.launcher.model.IconTintMode
+import com.omux.launcher.model.LauncherAppItem
+import com.omux.launcher.model.LauncherConfig
+import com.omux.launcher.model.ProfileType
+import com.omux.launcher.model.WallpaperSource
+import com.omux.launcher.model.WallpaperStyle
+import com.omux.launcher.ui.theme.LauncherThemeId
+import com.omux.launcher.ui.theme.OmarchyPalettes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -306,7 +306,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 statusMessage = if (enabled) {
                     "Mostrando el fondo de pantalla del sistema."
                 } else {
-                    "Usando fondo interno de OmaLauncher."
+                    "Usando fondo interno de Omux."
                 }
             )
         }

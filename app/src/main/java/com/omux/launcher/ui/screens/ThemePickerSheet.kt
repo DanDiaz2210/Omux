@@ -1,4 +1,4 @@
-package com.omarchylauncher.ui.screens
+package com.omux.launcher.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -51,17 +51,17 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.omarchylauncher.data.IconPackInfo
-import com.omarchylauncher.data.WallpaperHelper
-import com.omarchylauncher.model.IconTintMode
-import com.omarchylauncher.model.LauncherConfig
-import com.omarchylauncher.model.WallpaperSource
-import com.omarchylauncher.model.WallpaperStyle
-import com.omarchylauncher.service.LockScreenAccessibilityService
-import com.omarchylauncher.ui.theme.LauncherThemeId
-import com.omarchylauncher.ui.theme.LocalOmarchyPalette
-import com.omarchylauncher.ui.theme.OmarchyPalette
-import com.omarchylauncher.ui.theme.OmarchyPalettes
+import com.omux.launcher.data.IconPackInfo
+import com.omux.launcher.data.WallpaperHelper
+import com.omux.launcher.model.IconTintMode
+import com.omux.launcher.model.LauncherConfig
+import com.omux.launcher.model.WallpaperSource
+import com.omux.launcher.model.WallpaperStyle
+import com.omux.launcher.service.ScreenLock
+import com.omux.launcher.ui.theme.LauncherThemeId
+import com.omux.launcher.ui.theme.LocalOmarchyPalette
+import com.omux.launcher.ui.theme.OmarchyPalette
+import com.omux.launcher.ui.theme.OmarchyPalettes
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,7 +96,7 @@ fun ThemePickerSheet(
     val selectedWallpaperStyle = config.resolveWallpaperStyle()
     val selectedWallpaperSource = config.resolveWallpaperSource()
     val selectedIconMode = config.resolveIconTintMode()
-    val accessibilityActive = LockScreenAccessibilityService.isEnabled()
+    val accessibilityActive = ScreenLock.isEnabled(context)
 
     var thumbnails by remember(selectedTheme) {
         mutableStateOf<Map<WallpaperStyle, ImageBitmap?>>(emptyMap())
@@ -149,7 +149,7 @@ fun ThemePickerSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "FONDOS DE OMALAUNCHER · ${palette.id.label.uppercase()}",
+                    text = "FONDOS DE OMUX · ${palette.id.label.uppercase()}",
                     style = MaterialTheme.typography.labelMedium,
                     color = palette.textMuted,
                     maxLines = 1,
@@ -344,9 +344,9 @@ fun ThemePickerSheet(
             SettingSwitchRow(
                 title = "Doble toque para bloquear",
                 subtitle = if (accessibilityActive) {
-                    "Servicio de accesibilidad activo"
+                    "Permiso de bloqueo activo"
                 } else {
-                    "Toca aquí para activar en Accesibilidad"
+                    "Toca aquí para autorizar el bloqueo"
                 },
                 subtitleColor = if (accessibilityActive) palette.personalAccent else palette.workAccent,
                 checked = config.doubleTapToLockEnabled,

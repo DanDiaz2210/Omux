@@ -1,7 +1,7 @@
 # Android components instantiated by the system or reflection
--keep class com.omarchylauncher.MainActivity { *; }
--keep class com.omarchylauncher.service.LockScreenAccessibilityService { *; }
--keep public class com.omarchylauncher.LauncherViewModel {
+-keep class com.omux.launcher.MainActivity { *; }
+-keep class com.omux.launcher.service.ScreenLockAdminReceiver { *; }
+-keep public class com.omux.launcher.LauncherViewModel {
     public <init>(android.app.Application);
 }
 
@@ -17,17 +17,17 @@
 -keepclasseswithmembers class kotlinx.serialization.json.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
--keep,includedescriptorclasses class com.omarchylauncher.model.**$$serializer { *; }
--keep class com.omarchylauncher.model.** { *; }
--keepclassmembers class com.omarchylauncher.model.** {
+-keep,includedescriptorclasses class com.omux.launcher.model.**$$serializer { *; }
+-keep class com.omux.launcher.model.** { *; }
+-keepclassmembers class com.omux.launcher.model.** {
     *** Companion;
 }
--keepclasseswithmembers class com.omarchylauncher.model.** {
+-keepclasseswithmembers class com.omux.launcher.model.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
 # Preserve enum values() / valueOf() for serialized enums and theme IDs
--keepclassmembers enum com.omarchylauncher.** {
+-keepclassmembers enum com.omux.launcher.** {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }

@@ -95,7 +95,7 @@ Incluye:
 
 ## 7. `Theme.kt` (5 temas: One Dark Pro, Everforest, Gruvbox Dark, Catppuccin Mocha, Tokyo Night)
 ```kotlin
-package com.omarchylauncher.ui.theme
+package com.omux.launcher.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme

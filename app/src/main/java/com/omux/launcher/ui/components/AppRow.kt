@@ -1,4 +1,4 @@
-package com.omarchylauncher.ui.components
+package com.omux.launcher.ui.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -33,10 +33,10 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.omarchylauncher.model.IconTintMode
-import com.omarchylauncher.model.LauncherAppItem
-import com.omarchylauncher.model.ProfileType
-import com.omarchylauncher.ui.theme.LocalOmarchyPalette
+import com.omux.launcher.model.IconTintMode
+import com.omux.launcher.model.LauncherAppItem
+import com.omux.launcher.model.ProfileType
+import com.omux.launcher.ui.theme.LocalOmarchyPalette
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

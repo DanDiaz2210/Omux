@@ -1,4 +1,4 @@
-package com.omarchylauncher.model
+package com.omux.launcher.model
 
 enum class ProfileType(
     val indexLabel: String,

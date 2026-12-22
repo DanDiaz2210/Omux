@@ -1,4 +1,4 @@
-package com.omarchylauncher.data
+package com.omux.launcher.data
 
 import android.content.Context
 import android.content.pm.LauncherApps
@@ -16,8 +16,8 @@ import android.os.UserManager
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
-import com.omarchylauncher.model.LauncherAppItem
-import com.omarchylauncher.model.ProfileType
+import com.omux.launcher.model.LauncherAppItem
+import com.omux.launcher.model.ProfileType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

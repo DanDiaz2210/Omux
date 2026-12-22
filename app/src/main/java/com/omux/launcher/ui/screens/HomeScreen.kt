@@ -1,4 +1,4 @@
-package com.omarchylauncher.ui.screens
+package com.omux.launcher.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -53,13 +53,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import com.omarchylauncher.LauncherUiState
-import com.omarchylauncher.model.LauncherAppItem
-import com.omarchylauncher.model.ProfileType
-import com.omarchylauncher.ui.components.AppRow
-import com.omarchylauncher.ui.components.ProfileSwitcher
-import com.omarchylauncher.ui.components.StatusHeader
-import com.omarchylauncher.ui.theme.LocalOmarchyPalette
+import com.omux.launcher.LauncherUiState
+import com.omux.launcher.model.LauncherAppItem
+import com.omux.launcher.model.ProfileType
+import com.omux.launcher.ui.components.AppRow
+import com.omux.launcher.ui.components.ProfileSwitcher
+import com.omux.launcher.ui.components.StatusHeader
+import com.omux.launcher.ui.theme.LocalOmarchyPalette
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlin.math.abs

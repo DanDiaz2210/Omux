@@ -1,4 +1,4 @@
-package com.omarchylauncher.model
+package com.omux.launcher.model
 
 import android.content.ComponentName
 import android.os.UserHandle

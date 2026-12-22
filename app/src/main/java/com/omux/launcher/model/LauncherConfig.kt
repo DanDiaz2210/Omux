@@ -1,6 +1,6 @@
-package com.omarchylauncher.model
+package com.omux.launcher.model
 
-import com.omarchylauncher.ui.theme.LauncherThemeId
+import com.omux.launcher.ui.theme.LauncherThemeId
 import kotlinx.serialization.Serializable
 
 enum class IconTintMode(

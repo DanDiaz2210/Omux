@@ -1,4 +1,4 @@
-package com.omarchylauncher.data
+package com.omux.launcher.data
 
 import android.content.Context
 import android.content.Intent
@@ -10,7 +10,7 @@ import android.os.Build
 import androidx.compose.runtime.Immutable
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.toBitmap
-import com.omarchylauncher.model.LauncherAppItem
+import com.omux.launcher.model.LauncherAppItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser

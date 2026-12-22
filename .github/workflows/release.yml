@@ -48,11 +48,11 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew --no-daemon clean assembleRelease
 
-      - name: Prepare OmaLauncher.apk & SHA256SUMS.txt
+      - name: Prepare Omux.apk & SHA256SUMS.txt
         run: |
           cd app/build/outputs/apk/release
-          cp app-release.apk OmaLauncher.apk
-          sha256sum OmaLauncher.apk > SHA256SUMS.txt
+          cp app-release.apk Omux.apk
+          sha256sum Omux.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create GitHub Release
@@ -60,5 +60,5 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            app/build/outputs/apk/release/OmaLauncher.apk
+            app/build/outputs/apk/release/Omux.apk
             app/build/outputs/apk/release/SHA256SUMS.txt

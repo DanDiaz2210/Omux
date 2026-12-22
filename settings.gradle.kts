@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "OmaLauncher"
+rootProject.name = "Omux"
 include(":app")

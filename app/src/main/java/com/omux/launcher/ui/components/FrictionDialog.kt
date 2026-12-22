@@ -1,4 +1,4 @@
-package com.omarchylauncher.ui.components
+package com.omux.launcher.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,8 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.omarchylauncher.model.LauncherAppItem
-import com.omarchylauncher.ui.theme.LocalOmarchyPalette
+import com.omux.launcher.model.LauncherAppItem
+import com.omux.launcher.ui.theme.LocalOmarchyPalette
 import kotlinx.coroutines.delay
 
 @Composable
