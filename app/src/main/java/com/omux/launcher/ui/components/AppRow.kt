@@ -37,6 +37,7 @@ import com.omux.launcher.model.IconTintMode
 import com.omux.launcher.model.LauncherAppItem
 import com.omux.launcher.model.ProfileType
 import com.omux.launcher.ui.theme.LocalOmarchyPalette
+import com.omux.launcher.ui.theme.LocalUiScale
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -56,6 +57,7 @@ fun AppRow(
     showPinnedIndicator: Boolean = false
 ) {
     val palette = LocalOmarchyPalette.current
+    val uiScale = LocalUiScale.current
     var menuExpanded by remember { mutableStateOf(false) }
 
     val profileAccent = when (app.profileType) {
@@ -112,7 +114,7 @@ fun AppRow(
                         contentDescription = null,
                         colorFilter = activeColorFilter,
                         modifier = Modifier
-                            .size(20.dp)
+                            .size((20f * uiScale).dp)
                             .alpha(effectiveAlpha)
                     )
                     Spacer(modifier = Modifier.width(12.dp))

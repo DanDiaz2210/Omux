@@ -81,6 +81,8 @@ fun ThemePickerSheet(
     onCommitOverlayAlpha: () -> Unit,
     onChangeUiSurfaceAlpha: (Float) -> Unit,
     onCommitUiSurfaceAlpha: () -> Unit,
+    onChangeUiScale: (Float) -> Unit,
+    onCommitUiScale: () -> Unit,
     onToggleSyncWallpaper: (Boolean) -> Unit,
     onToggleDoubleTapLock: (Boolean) -> Unit,
     lockPermissionRefreshTick: Int,
@@ -331,6 +333,46 @@ fun ThemePickerSheet(
                     onValueChange = onChangeUiSurfaceAlpha,
                     onValueChangeFinished = onCommitUiSurfaceAlpha,
                     valueRange = 0f..1f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = palette.personalAccent,
+                        activeTrackColor = palette.personalAccent,
+                        inactiveTrackColor = palette.surfaceVariant
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Global zoom / text scale slider
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(palette.background)
+                    .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Tamaño de texto e íconos",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = palette.textPrimary
+                    )
+                    Text(
+                        text = "${(config.uiScale * 100f).roundToInt()}%",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.personalAccent
+                    )
+                }
+                Slider(
+                    value = config.uiScale,
+                    onValueChange = onChangeUiScale,
+                    onValueChangeFinished = onCommitUiScale,
+                    valueRange = 0.80f..1.40f,
                     colors = SliderDefaults.colors(
                         thumbColor = palette.personalAccent,
                         activeTrackColor = palette.personalAccent,

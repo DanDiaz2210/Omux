@@ -1,7 +1,10 @@
 package com.omux.launcher.ui.components
 
 import android.content.Context
+import android.content.Intent
 import android.os.BatteryManager
+import android.provider.AlarmClock
+import android.provider.CalendarContract
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -96,6 +99,7 @@ fun StatusHeader(
                     .clip(RoundedCornerShape(8.dp))
                     .background(palette.surface.copy(alpha = surfaceAlpha))
                     .border(1.dp, palette.border.copy(alpha = surfaceAlpha), RoundedCornerShape(8.dp))
+                    .clickable { openCalendarApp(context) }
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Box(
@@ -149,8 +153,37 @@ fun StatusHeader(
         Text(
             text = timeText,
             style = MaterialTheme.typography.displayLarge,
-            color = palette.textPrimary
+            color = palette.textPrimary,
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable { openClockApp(context) }
+                .padding(horizontal = 2.dp)
         )
+    }
+}
+
+private fun openClockApp(context: Context) {
+    val attempts = listOf(
+        Intent(AlarmClock.ACTION_SHOW_ALARMS),
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_TIME)
+    )
+    for (intent in attempts) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(intent) }.isSuccess) return
+    }
+}
+
+private fun openCalendarApp(context: Context) {
+    val attempts = listOf(
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR),
+        Intent(
+            Intent.ACTION_VIEW,
+            CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()
+        )
+    )
+    for (intent in attempts) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(intent) }.isSuccess) return
     }
 }
 

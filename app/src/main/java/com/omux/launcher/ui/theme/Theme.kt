@@ -9,9 +9,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
 
 enum class LauncherThemeId(val label: String, val tagline: String) {
@@ -138,6 +140,7 @@ object OmarchyPalettes {
 }
 
 val LocalOmarchyPalette = staticCompositionLocalOf { OmarchyPalettes.OneDarkPro }
+val LocalUiScale = staticCompositionLocalOf { 1.0f }
 
 private val LauncherTypography = Typography(
     displayLarge = TextStyle(
@@ -168,10 +171,21 @@ private val LauncherTypography = Typography(
 @Composable
 fun OmarchyLauncherTheme(
     themeId: LauncherThemeId = LauncherThemeId.ONE_DARK_PRO,
+    uiScale: Float = 1.0f,
     content: @Composable () -> Unit
 ) {
     val palette = OmarchyPalettes.byId(themeId)
-    CompositionLocalProvider(LocalOmarchyPalette provides palette) {
+    val clampedScale = uiScale.coerceIn(0.80f, 1.40f)
+    val baseDensity = LocalDensity.current
+    val scaledDensity = Density(
+        density = baseDensity.density,
+        fontScale = baseDensity.fontScale * clampedScale
+    )
+    CompositionLocalProvider(
+        LocalOmarchyPalette provides palette,
+        LocalUiScale provides clampedScale,
+        LocalDensity provides scaledDensity
+    ) {
         MaterialTheme(
             colorScheme = palette.toMaterialColorScheme(),
             typography = LauncherTypography,

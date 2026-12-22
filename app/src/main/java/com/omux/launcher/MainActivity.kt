@@ -122,6 +122,7 @@ private fun OmuxRoot(
     val context = LocalContext.current
 
     var drawerOpen by remember { mutableStateOf(false) }
+    var focusSearchOnOpen by remember { mutableStateOf(false) }
     var themeSheetOpen by remember { mutableStateOf(false) }
     var pendingFrictionApp by remember { mutableStateOf<LauncherAppItem?>(null) }
     var pendingGalleryWallpaperUri by remember { mutableStateOf<Uri?>(null) }
@@ -134,7 +135,10 @@ private fun OmuxRoot(
             showAccessibilityDialog -> showAccessibilityDialog = false
             pendingFrictionApp != null -> pendingFrictionApp = null
             themeSheetOpen -> themeSheetOpen = false
-            drawerOpen -> drawerOpen = false
+            drawerOpen -> {
+                drawerOpen = false
+                focusSearchOnOpen = false
+            }
             else -> Unit
         }
     }
@@ -210,6 +214,7 @@ private fun OmuxRoot(
         } else {
             viewModel.launchApp(app)
             drawerOpen = false
+            focusSearchOnOpen = false
         }
     }
 
@@ -221,7 +226,10 @@ private fun OmuxRoot(
         }
     }
 
-    OmarchyLauncherTheme(themeId = uiState.config.resolveThemeId()) {
+    OmarchyLauncherTheme(
+        themeId = uiState.config.resolveThemeId(),
+        uiScale = uiState.config.uiScale
+    ) {
         val palette = LocalOmarchyPalette.current
         LaunchedEffect(palette.background, uiState.config.useSystemWallpaper) {
             onThemeSurfaceChanged(palette.background.toArgb(), uiState.config.useSystemWallpaper)
@@ -246,7 +254,11 @@ private fun OmuxRoot(
                         viewModel.togglePin(profile, app)
                     },
                     onToggleFriction = viewModel::toggleFriction,
-                    onClose = { drawerOpen = false }
+                    autoFocusSearch = focusSearchOnOpen,
+                    onClose = {
+                        drawerOpen = false
+                        focusSearchOnOpen = false
+                    }
                 )
             } else {
                 HomeScreen(
@@ -255,7 +267,14 @@ private fun OmuxRoot(
                     onLaunchApp = ::requestLaunch,
                     onTogglePin = viewModel::togglePin,
                     onToggleFriction = viewModel::toggleFriction,
-                    onOpenDrawer = { drawerOpen = true },
+                    onOpenDrawer = {
+                        focusSearchOnOpen = false
+                        drawerOpen = true
+                    },
+                    onOpenDrawerWithSearch = {
+                        focusSearchOnOpen = true
+                        drawerOpen = true
+                    },
                     onOpenThemeSheet = {
                         viewModel.clearStatusMessage()
                         themeSheetOpen = true
@@ -299,6 +318,15 @@ private fun OmuxRoot(
                 onCommitUiSurfaceAlpha = {
                     viewModel.setUiSurfaceAlpha(
                         uiState.config.uiSurfaceAlpha,
+                        persist = true
+                    )
+                },
+                onChangeUiScale = { scale ->
+                    viewModel.setUiScale(scale, persist = false)
+                },
+                onCommitUiScale = {
+                    viewModel.setUiScale(
+                        uiState.config.uiScale,
                         persist = true
                     )
                 },

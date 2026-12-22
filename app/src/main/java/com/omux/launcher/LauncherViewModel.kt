@@ -301,6 +301,19 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun setUiScale(scale: Float, persist: Boolean = false) {
+        val clamped = scale.coerceIn(0.80f, 1.40f)
+        _uiState.update { state ->
+            state.copy(config = state.config.copy(uiScale = clamped))
+        }
+        if (persist) {
+            val snapshot = _uiState.value.config.sanitized()
+            viewModelScope.launch(Dispatchers.IO) {
+                configRepository.save(snapshot)
+            }
+        }
+    }
+
     fun selectAndApplyThemeWallpaper(style: WallpaperStyle) {
         val updated = updateConfig { it.withWallpaperStyle(style) }
         refreshCachedHomeWallpaper(updated)

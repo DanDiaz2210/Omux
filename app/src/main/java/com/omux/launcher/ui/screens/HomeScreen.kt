@@ -72,6 +72,7 @@ fun HomeScreen(
     onTogglePin: (ProfileType, LauncherAppItem) -> Unit,
     onToggleFriction: (LauncherAppItem) -> Unit,
     onOpenDrawer: () -> Unit,
+    onOpenDrawerWithSearch: () -> Unit,
     onOpenThemeSheet: () -> Unit,
     onDoubleTapLock: () -> Unit,
     modifier: Modifier = Modifier
@@ -341,15 +342,21 @@ fun HomeScreen(
                     .clip(RoundedCornerShape(10.dp))
                     .background(palette.surface.copy(alpha = surfaceAlpha))
                     .border(1.dp, palette.border.copy(alpha = surfaceAlpha), RoundedCornerShape(10.dp))
-                    .clickable(onClick = onOpenDrawer)
-                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                    .padding(start = 14.dp, end = 8.dp, top = 5.dp, bottom = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable(onClick = onOpenDrawerWithSearch)
+                        .padding(vertical = 2.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Outlined.Search,
-                        contentDescription = "Abrir cajón de aplicaciones",
+                        contentDescription = "Buscar aplicaciones",
                         tint = palette.textMuted,
                         modifier = Modifier.size(18.dp)
                     )
@@ -364,7 +371,11 @@ fun HomeScreen(
                 Text(
                     text = "TODAS",
                     style = MaterialTheme.typography.labelMedium,
-                    color = palette.textMuted
+                    color = palette.textMuted,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable(onClick = onOpenDrawer)
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
 

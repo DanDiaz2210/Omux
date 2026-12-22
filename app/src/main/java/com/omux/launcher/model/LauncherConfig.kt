@@ -49,6 +49,7 @@ data class LauncherConfig(
     val syncWallpaperWithTheme: Boolean = false,
     val backgroundOverlayAlpha: Float = 0.72f,
     val uiSurfaceAlpha: Float = 1.0f,
+    val uiScale: Float = 1.0f,
     val pinnedPersonal: List<String> = emptyList(),
     val pinnedWork: List<String> = emptyList(),
     val frictionPackages: List<String> = emptyList()
@@ -150,6 +151,7 @@ data class LauncherConfig(
         wallpaperSource = resolveWallpaperSource().name,
         backgroundOverlayAlpha = backgroundOverlayAlpha.coerceIn(0.0f, 1.0f),
         uiSurfaceAlpha = uiSurfaceAlpha.coerceIn(0.0f, 1.0f),
+        uiScale = uiScale.coerceIn(0.80f, 1.40f),
         pinnedPersonal = pinnedPersonal.distinct(),
         pinnedWork = pinnedWork.distinct(),
         frictionPackages = frictionPackages.distinct()

@@ -52,6 +52,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
@@ -62,6 +64,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -71,6 +74,7 @@ import com.omux.launcher.model.ProfileType
 import com.omux.launcher.ui.components.AppRow
 import com.omux.launcher.ui.components.ProfileSwitcher
 import com.omux.launcher.ui.theme.LocalOmarchyPalette
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -88,6 +92,7 @@ fun DrawerScreen(
     onTogglePin: (ProfileType, LauncherAppItem) -> Unit,
     onToggleFriction: (LauncherAppItem) -> Unit,
     onClose: () -> Unit,
+    autoFocusSearch: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalOmarchyPalette.current
@@ -97,6 +102,18 @@ fun DrawerScreen(
     val currentOnClose by rememberUpdatedState(onClose)
     var query by remember { mutableStateOf("") }
     var searchFocused by remember { mutableStateOf(false) }
+    val searchFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(autoFocusSearch) {
+        if (autoFocusSearch) {
+            delay(180L)
+            runCatching {
+                searchFocusRequester.requestFocus()
+                keyboardController?.show()
+            }
+        }
+    }
 
     val profiles = ProfileType.entries
     val pagerState = rememberPagerState(
@@ -487,6 +504,7 @@ fun DrawerScreen(
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
+                            .focusRequester(searchFocusRequester)
                             .onFocusChanged { searchFocused = it.isFocused }
                     )
                 }
