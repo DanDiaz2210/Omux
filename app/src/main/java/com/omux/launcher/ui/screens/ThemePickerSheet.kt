@@ -81,8 +81,7 @@ fun ThemePickerSheet(
     onCommitOverlayAlpha: () -> Unit,
     onChangeUiSurfaceAlpha: (Float) -> Unit,
     onCommitUiSurfaceAlpha: () -> Unit,
-    onChangeUiScale: (Float) -> Unit,
-    onCommitUiScale: () -> Unit,
+    onCommitUiScale: (Float) -> Unit,
     onToggleSyncWallpaper: (Boolean) -> Unit,
     onToggleDoubleTapLock: (Boolean) -> Unit,
     lockPermissionRefreshTick: Int,
@@ -343,7 +342,8 @@ fun ThemePickerSheet(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Global zoom / text scale slider
+            // Global zoom / text scale slider (apply on release so LocalDensity doesn't reset the drag)
+            var pendingUiScale by remember(config.uiScale) { mutableStateOf(config.uiScale) }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -363,15 +363,15 @@ fun ThemePickerSheet(
                         color = palette.textPrimary
                     )
                     Text(
-                        text = "${(config.uiScale * 100f).roundToInt()}%",
+                        text = "${(pendingUiScale * 100f).roundToInt()}%",
                         style = MaterialTheme.typography.labelMedium,
                         color = palette.personalAccent
                     )
                 }
                 Slider(
-                    value = config.uiScale,
-                    onValueChange = onChangeUiScale,
-                    onValueChangeFinished = onCommitUiScale,
+                    value = pendingUiScale,
+                    onValueChange = { pendingUiScale = it },
+                    onValueChangeFinished = { onCommitUiScale(pendingUiScale) },
                     valueRange = 0.80f..1.40f,
                     colors = SliderDefaults.colors(
                         thumbColor = palette.personalAccent,

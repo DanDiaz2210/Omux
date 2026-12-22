@@ -321,12 +321,9 @@ private fun OmuxRoot(
                         persist = true
                     )
                 },
-                onChangeUiScale = { scale ->
-                    viewModel.setUiScale(scale, persist = false)
-                },
-                onCommitUiScale = {
+                onCommitUiScale = { scale ->
                     viewModel.setUiScale(
-                        uiState.config.uiScale,
+                        scale,
                         persist = true
                     )
                 },
