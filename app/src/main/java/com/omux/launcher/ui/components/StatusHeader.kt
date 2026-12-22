@@ -165,7 +165,7 @@ fun StatusHeader(
 private fun openClockApp(context: Context) {
     val attempts = listOf(
         Intent(AlarmClock.ACTION_SHOW_ALARMS),
-        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_TIME)
+        Intent(AlarmClock.ACTION_SHOW_TIMERS)
     )
     for (intent in attempts) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
