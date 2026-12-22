@@ -235,14 +235,15 @@ private fun OmuxRoot(
             if (isDrawer) {
                 DrawerScreen(
                     activeProfile = uiState.activeProfile,
-                    profileApps = uiState.appsFor(uiState.activeProfile),
+                    personalApps = uiState.personalApps,
+                    workApps = uiState.workApps,
                     renderedIcons = uiState.renderedIcons,
                     homeWallpaper = uiState.homeWallpaper,
                     config = uiState.config,
                     onSelectProfile = viewModel::selectProfile,
                     onLaunchApp = ::requestLaunch,
-                    onTogglePin = { app ->
-                        viewModel.togglePin(uiState.activeProfile, app)
+                    onTogglePin = { profile, app ->
+                        viewModel.togglePin(profile, app)
                     },
                     onToggleFriction = viewModel::toggleFriction,
                     onClose = { drawerOpen = false }

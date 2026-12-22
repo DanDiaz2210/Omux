@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -38,11 +40,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -66,96 +71,82 @@ import com.omux.launcher.model.ProfileType
 import com.omux.launcher.ui.components.AppRow
 import com.omux.launcher.ui.components.ProfileSwitcher
 import com.omux.launcher.ui.theme.LocalOmarchyPalette
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 @Composable
 fun DrawerScreen(
     activeProfile: ProfileType,
-    profileApps: List<LauncherAppItem>,
+    personalApps: List<LauncherAppItem>,
+    workApps: List<LauncherAppItem>,
     renderedIcons: Map<String, ImageBitmap>,
     homeWallpaper: ImageBitmap?,
     config: LauncherConfig,
     onSelectProfile: (ProfileType) -> Unit,
     onLaunchApp: (LauncherAppItem) -> Unit,
-    onTogglePin: (LauncherAppItem) -> Unit,
+    onTogglePin: (ProfileType, LauncherAppItem) -> Unit,
     onToggleFriction: (LauncherAppItem) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalOmarchyPalette.current
+    val coroutineScope = rememberCoroutineScope()
     val density = LocalDensity.current
     val swipeDownThresholdPx = remember(density) { with(density) { 44.dp.toPx() } }
     val currentOnClose by rememberUpdatedState(onClose)
-    val listState = rememberLazyListState()
     var query by remember { mutableStateOf("") }
     var searchFocused by remember { mutableStateOf(false) }
 
+    val profiles = ProfileType.entries
+    val pagerState = rememberPagerState(
+        initialPage = activeProfile.ordinal,
+        pageCount = { profiles.size }
+    )
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }
+            .distinctUntilChanged()
+            .collect { page ->
+                onSelectProfile(profiles[page])
+            }
+    }
+
+    LaunchedEffect(activeProfile) {
+        val targetIndex = activeProfile.ordinal
+        if (pagerState.currentPage != targetIndex && !pagerState.isScrollInProgress) {
+            pagerState.animateScrollToPage(targetIndex)
+        }
+    }
+
     BackHandler(onBack = onClose)
 
-    val filteredApps = remember(profileApps, query) {
+    fun filterApps(apps: List<LauncherAppItem>): List<LauncherAppItem> {
         val trimmed = query.trim()
-        if (trimmed.isEmpty()) {
-            profileApps
+        return if (trimmed.isEmpty()) {
+            apps
         } else {
-            profileApps.filter { app ->
+            apps.filter { app ->
                 app.label.contains(trimmed, ignoreCase = true) ||
                     app.packageName.contains(trimmed, ignoreCase = true)
             }
         }
     }
 
-    // Intercept downward drag in onPreScroll BEFORE LazyColumn's OverscrollEffect consumes it
-    val closeDrawerNestedScroll = remember(listState, swipeDownThresholdPx) {
-        object : NestedScrollConnection {
-            private var accumulatedDownPx = 0f
-            private var triggered = false
+    val filteredPersonal = remember(personalApps, query) { filterApps(personalApps) }
+    val filteredWork = remember(workApps, query) { filterApps(workApps) }
 
-            private fun isListAtTop(): Boolean =
-                listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
-
-            private fun reset() {
-                accumulatedDownPx = 0f
-                triggered = false
-            }
-
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput) return Offset.Zero
-
-                if (available.y < 0f) {
-                    accumulatedDownPx = 0f
-                    return Offset.Zero
-                }
-
-                if (!triggered &&
-                    isListAtTop() &&
-                    available.y > 0f &&
-                    available.y > abs(available.x)
-                ) {
-                    accumulatedDownPx += available.y
-                    if (accumulatedDownPx >= swipeDownThresholdPx) {
-                        triggered = true
-                        accumulatedDownPx = 0f
-                        currentOnClose()
-                    }
-                    return Offset(0f, available.y)
-                }
-
-                return Offset.Zero
-            }
-
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                reset()
-                return Velocity.Zero
-            }
-
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                reset()
-                return Velocity.Zero
-            }
-        }
+    val displayedProfile = if (pagerState.isScrollInProgress) {
+        profiles[pagerState.targetPage]
+    } else {
+        activeProfile
+    }
+    val displayedFilteredCount = when (displayedProfile) {
+        ProfileType.PERSONAL -> filteredPersonal.size
+        ProfileType.WORK -> filteredWork.size
     }
 
-    val activeAccent = when (activeProfile) {
+    val activeAccent = when (displayedProfile) {
         ProfileType.PERSONAL -> palette.personalAccent
         ProfileType.WORK -> palette.workAccent
     }
@@ -286,7 +277,7 @@ fun DrawerScreen(
                     }
 
                     Text(
-                        text = "${activeProfile.tabLabel} · ${filteredApps.size} APPS",
+                        text = "${displayedProfile.tabLabel} · $displayedFilteredCount APPS",
                         style = MaterialTheme.typography.labelMedium,
                         color = activeAccent
                     )
@@ -295,82 +286,150 @@ fun DrawerScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Box(
+            HorizontalPager(
+                state = pagerState,
+                beyondViewportPageCount = 1,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .nestedScroll(closeDrawerNestedScroll)
-            ) {
-                if (filteredApps.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .pointerInput(swipeDownThresholdPx) {
-                                var dragDownPx = 0f
-                                var triggered = false
-                                detectVerticalDragGestures(
-                                    onDragStart = {
-                                        dragDownPx = 0f
-                                        triggered = false
-                                    },
-                                    onDragEnd = {
-                                        dragDownPx = 0f
-                                        triggered = false
-                                    },
-                                    onDragCancel = {
-                                        dragDownPx = 0f
-                                        triggered = false
-                                    },
-                                    onVerticalDrag = { _, dragAmount ->
-                                        if (dragAmount > 0f) {
-                                            dragDownPx += dragAmount
-                                            if (!triggered && dragDownPx >= swipeDownThresholdPx) {
-                                                triggered = true
-                                                currentOnClose()
-                                            }
-                                        } else {
-                                            dragDownPx = 0f
-                                        }
-                                    }
-                                )
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (query.isBlank()) {
-                                "No hay aplicaciones en ${activeProfile.displayName}."
-                            } else {
-                                "Sin resultados para \"$query\"."
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = palette.textMuted
-                        )
+            ) { pageIndex ->
+                val pageProfile = profiles[pageIndex]
+                val pageApps = when (pageProfile) {
+                    ProfileType.PERSONAL -> filteredPersonal
+                    ProfileType.WORK -> filteredWork
+                }
+                val pageListState = rememberLazyListState()
+
+                // Intercept downward drag in onPreScroll BEFORE LazyColumn's OverscrollEffect consumes it
+                val closeDrawerNestedScroll = remember(pageListState, swipeDownThresholdPx) {
+                    object : NestedScrollConnection {
+                        private var accumulatedDownPx = 0f
+                        private var triggered = false
+
+                        private fun isListAtTop(): Boolean =
+                            pageListState.firstVisibleItemIndex == 0 &&
+                                pageListState.firstVisibleItemScrollOffset == 0
+
+                        private fun reset() {
+                            accumulatedDownPx = 0f
+                            triggered = false
+                        }
+
+                        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                            if (source != NestedScrollSource.UserInput || pagerState.isScrollInProgress) {
+                                return Offset.Zero
+                            }
+
+                            if (available.y < 0f) {
+                                accumulatedDownPx = 0f
+                                return Offset.Zero
+                            }
+
+                            if (!triggered &&
+                                isListAtTop() &&
+                                available.y > 0f &&
+                                available.y > abs(available.x)
+                            ) {
+                                accumulatedDownPx += available.y
+                                if (accumulatedDownPx >= swipeDownThresholdPx) {
+                                    triggered = true
+                                    accumulatedDownPx = 0f
+                                    currentOnClose()
+                                }
+                                return Offset(0f, available.y)
+                            }
+
+                            return Offset.Zero
+                        }
+
+                        override suspend fun onPreFling(available: Velocity): Velocity {
+                            reset()
+                            return Velocity.Zero
+                        }
+
+                        override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                            reset()
+                            return Velocity.Zero
+                        }
                     }
-                } else {
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(0.dp),
-                        contentPadding = PaddingValues(bottom = 4.dp)
-                    ) {
-                        items(
-                            items = filteredApps,
-                            key = { it.stableKey }
-                        ) { app ->
-                            AppRow(
-                                app = app,
-                                renderedIcon = renderedIcons[app.stableKey],
-                                showIcon = config.showIcons,
-                                iconAlpha = config.iconAlpha,
-                                iconTintMode = iconTintMode,
-                                isPinned = config.isPinned(activeProfile, app.packageName),
-                                hasFriction = config.hasFriction(app.packageName),
-                                frictionSeconds = config.frictionSeconds,
-                                showPinnedIndicator = true,
-                                onClick = { onLaunchApp(app) },
-                                onTogglePin = { onTogglePin(app) },
-                                onToggleFriction = { onToggleFriction(app) }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .nestedScroll(closeDrawerNestedScroll)
+                ) {
+                    if (pageApps.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .pointerInput(swipeDownThresholdPx) {
+                                    var dragDownPx = 0f
+                                    var triggered = false
+                                    detectVerticalDragGestures(
+                                        onDragStart = {
+                                            dragDownPx = 0f
+                                            triggered = false
+                                        },
+                                        onDragEnd = {
+                                            dragDownPx = 0f
+                                            triggered = false
+                                        },
+                                        onDragCancel = {
+                                            dragDownPx = 0f
+                                            triggered = false
+                                        },
+                                        onVerticalDrag = { _, dragAmount ->
+                                            if (dragAmount > 0f) {
+                                                dragDownPx += dragAmount
+                                                if (!triggered && dragDownPx >= swipeDownThresholdPx) {
+                                                    triggered = true
+                                                    currentOnClose()
+                                                }
+                                            } else {
+                                                dragDownPx = 0f
+                                            }
+                                        }
+                                    )
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (query.isBlank()) {
+                                    "No hay aplicaciones en ${pageProfile.displayName}."
+                                } else {
+                                    "Sin resultados para \"$query\"."
+                                },
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = palette.textMuted
                             )
+                        }
+                    } else {
+                        LazyColumn(
+                            state = pageListState,
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(0.dp),
+                            contentPadding = PaddingValues(bottom = 4.dp)
+                        ) {
+                            items(
+                                items = pageApps,
+                                key = { it.stableKey }
+                            ) { app ->
+                                AppRow(
+                                    app = app,
+                                    renderedIcon = renderedIcons[app.stableKey],
+                                    showIcon = config.showIcons,
+                                    iconAlpha = config.iconAlpha,
+                                    iconTintMode = iconTintMode,
+                                    isPinned = config.isPinned(pageProfile, app.packageName),
+                                    hasFriction = config.hasFriction(app.packageName),
+                                    frictionSeconds = config.frictionSeconds,
+                                    showPinnedIndicator = true,
+                                    onClick = { onLaunchApp(app) },
+                                    onTogglePin = { onTogglePin(pageProfile, app) },
+                                    onToggleFriction = { onToggleFriction(app) }
+                                )
+                            }
                         }
                     }
                 }
@@ -405,7 +464,7 @@ fun DrawerScreen(
                 ) {
                     if (query.isEmpty()) {
                         Text(
-                            text = "Filtrar ${activeProfile.displayName.lowercase()}...",
+                            text = "Filtrar ${displayedProfile.displayName.lowercase()}...",
                             style = MaterialTheme.typography.bodyLarge,
                             color = palette.textMuted
                         )
@@ -419,7 +478,11 @@ fun DrawerScreen(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(
                             onSearch = {
-                                filteredApps.firstOrNull()?.let(onLaunchApp)
+                                val currentApps = when (displayedProfile) {
+                                    ProfileType.PERSONAL -> filteredPersonal
+                                    ProfileType.WORK -> filteredWork
+                                }
+                                currentApps.firstOrNull()?.let(onLaunchApp)
                             }
                         ),
                         modifier = Modifier
@@ -443,8 +506,13 @@ fun DrawerScreen(
             Spacer(modifier = Modifier.height(6.dp))
 
             ProfileSwitcher(
-                activeProfile = activeProfile,
-                onSelectProfile = onSelectProfile,
+                activeProfile = displayedProfile,
+                onSelectProfile = { profile ->
+                    onSelectProfile(profile)
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(profile.ordinal)
+                    }
+                },
                 surfaceAlpha = surfaceAlpha
             )
         }
